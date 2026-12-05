@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-vision="normal">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BeaconADA — Live ADA &amp; WCAG 2.2 Accessibility Plugin for Any Site</title>
+  <meta
+    name="description"
+    content="Test any website for ADA Title III and WCAG 2.2 accessibility issues in seconds. Inspect contrast, keyboard traps, ARIA roles, and copy instant fixes."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- SVG Color Blindness Simulation Filters (for live preview & simulation bar) -->
+  <svg class="sr-only" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="vision-protanopia">
+        <feColorMatrix type="matrix" values="0.567,0.433,0,0,0  0.558,0.442,0,0,0  0,0.242,0.758,0,0  0,0,0,1,0" />
+      </filter>
+      <filter id="vision-deuteranopia">
+        <feColorMatrix type="matrix" values="0.625,0.375,0,0,0  0.7,0.3,0,0,0  0,0.3,0.7,0,0  0,0,0,1,0" />
+      </filter>
+      <filter id="vision-tritanopia">
+        <feColorMatrix type="matrix" values="0.95,0.05,0,0,0  0,0.433,0.567,0,0  0,0.475,0.525,0,0  0,0,0,1,0" />
+      </filter>
+      <filter id="vision-achromatopsia">
+        <feColorMatrix type="matrix" values="0.299,0.587,0.114,0,0  0.299,0.587,0.114,0,0  0.299,0.587,0.114,0,0  0,0,0,1,0" />
+      </filter>
+    </defs>
+  </svg>
+
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Accessibility & Vision Simulation Utility Strip -->
+  <div class="a11y-ribbon" role="region" aria-label="Plugin preview controls">
+    <div class="container a11y-ribbon__inner">
+      <div class="a11y-ribbon__status">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>Self-Audited Page: <strong>WCAG 2.2 AA Compliant</strong></span>
+      </div>
+      <div class="a11y-ribbon__controls">
+        <label class="ribbon-select-label" for="vision-select">
+          <span>Vision Lens:</span>
+          <select id="vision-select" class="ribbon-select" aria-label="Simulate color vision deficiency on sandbox preview">
+            <option value="normal">Typical Vision</option>
+            <option value="protanopia">Protanopia (Red-Weak)</option>
+            <option value="deuteranopia">Deuteranopia (Green-Weak)</option>
+            <option value="tritanopia">Tritanopia (Blue-Weak)</option>
+            <option value="achromatopsia">Achromatopsia (Monochrome)</option>
+          </select>
+        </label>
+        <button
+          type="button"
+          id="theme-toggle"
+          class="ribbon-btn"
+          aria-pressed="false"
+          aria-label="Switch between light and high-contrast dark theme"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <span id="theme-toggle-label">Dark Mode</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Primary Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="BeaconADA home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor" />
+            <circle cx="12" cy="7.5" r="2" fill="var(--brand-fg)" />
+            <path d="M6.5 11.2h11M12 11.2v4.3l-2.6 4M12 15.5l2.6 4" stroke="var(--brand-fg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="brand-name">Beacon<span class="brand-accent">ADA</span></span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        <a href="#sandbox">Live Sandbox</a>
+        <a href="#capabilities">Checks</a>
+        <a href="#checklist">WCAG Explorer</a>
+        <a href="#install">Get Plugin</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="#sandbox" class="btn btn--primary btn--sm">Try Interactive Audit</a>
+        <button
+          type="button"
+          class="menu-toggle"
+          id="mobile-menu-btn"
+          aria-expanded="false"
+          aria-controls="mobile-nav-drawer"
+          aria-label="Open navigation menu"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-nav-drawer" class="mobile-nav" hidden>
+      <nav aria-label="Mobile navigation">
+        <a href="#sandbox" class="mobile-nav__link">Live Sandbox</a>
+        <a href="#capabilities" class="mobile-nav__link">Checks &amp; Pillars</a>
+        <a href="#checklist" class="mobile-nav__link">WCAG 2.2 Explorer</a>
+        <a href="#install" class="mobile-nav__link">Get Plugin</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <!-- Hero Section -->
+    <section id="top" class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="eyebrow__pill">BROWSER PLUGIN v1.4</span>
+            <span>ADA Title III &bull; WCAG 2.2 AA/AAA</span>
+          </div>
+
+          <h1 class="hero-title">
+            Catch every <span class="serif-italic">ADA barrier</span> on any live site—before real users hit it.
+          </h1>
+
+          <p class="hero-subtitle">
+            BeaconADA runs directly inside your browser on staging apps, authenticated dashboards, SPAs, or production URLs. Inspect color contrast, keyboard focus traps, ARIA trees, and apply instant code fixes.
+          </p>
+
+          <!-- Quick Demo Scan Trigger -->
+          <form id="hero-scan-form" class="hero-scan-bar" novalidate>
+            <label for="hero-url-input" class="sr-only">Enter a sample scenario or site URL to preview an ADA audit</label>
+            <div class="hero-scan-bar__input-wrap">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+              <input
+                id="hero-url-input"
+                type="text"
+                value="https://shop-demo.example/checkout"
+                placeholder="https://your-site.com/page"
+                autocomplete="url"
+              />
+            </div>
+            <button type="submit" class="btn btn--primary">
+              <span>Inspect in Sandbox</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M5 12h14M12 5l7 7-7 7"></path>
+              </svg>
+            </button>
+          </form>
+
+          <ul class="hero-metrics" aria-label="Plugin highlights">
+            <li>
+              <strong>58+</strong>
+              <span>Automated WCAG 2.2 rules</span>
+            </li>
+            <li>
+              <strong>&lt;120ms</strong>
+              <span>Live DOM scan speed</span>
+            </li>
+            <li>
+              <strong>100% Local</strong>
+              <span>Zero data leaves your tab</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Floating Plugin HUD Visual -->
+        <div class="hero-visual" aria-label="Preview of the BeaconADA browser extension overlay">
+          <div class="plugin-hud">
+            <div class="plugin-hud__chrome">
+              <div class="chrome-dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <span class="chrome-title">BeaconADA Extension Overlay</span>
+              <span class="chrome-badge">LIVE TAB</span>
+            </div>
+
+            <div class="plugin-hud__score-row">
+              <div class="score-ring" aria-label="Accessibility score 74 out of 100">
+                <svg viewBox="0 0 80 80" width="80" height="80" aria-hidden="true">
+                  <circle cx="40" cy="40" r="33" class="score-ring__track"></circle>
+                  <circle cx="40" cy="40" r="33" class="score-ring__fill" id="hero-score-arc"></circle>
+                </svg>
+                <span class="score-ring__value" id="hero-score-num">74</span>
+              </div>
+              <div class="score-meta">
+                <p class="score-meta__label">Detected ADA Issues</p>
+                <div class="severity-chips">
+                  <span class="sev-chip sev-chip--critical">2 Critical</span>
+                  <span class="sev-chip sev-chip--serious">3 Serious</span>
+                  <span class="sev-chip sev-chip--moderate">1 Moderate</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="plugin-hud__list">
+              <div class="hud-item">
+                <span class="hud-tag hud-tag--critical">1.4.3</span>
+                <div>
+                  <p class="hud-item__title">Button contrast 2.4:1 (min 4.5:1)</p>
+                  <p class="hud-item__selector">&lt;button.checkout-cta&gt;</p>
+                </div>
+              </div>
+              <div class="hud-item">
+                <span class="hud-tag hud-tag--serious">2.1.1</span>
+                <div>
+                  <p class="hud-item__title">Clickable &lt;div&gt; unreachable via Tab</p>
+                  <p class="hud-item__selector">&lt;div.promo-apply&gt;</p>
+                </div>
+              </div>
+              <div class="hud-item">
+                <span class="hud-tag hud-tag--serious">4.1.2</span>
+                <div>
+                  <p class="hud-item__title">Icon button missing accessible name</p>
+                  <p class="hud-item__selector">&lt;button.cart-remove&gt;</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="plugin-hud__footer">
+              <span>Keyboard Trap Check: <strong>Passed</strong></span>
+              <a href="#sandbox" class="hud-link">Open Interactive Demo &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Live ADA Audit Sandbox -->
+    <section id="sandbox" class="section sandbox-section" aria-labelledby="sandbox-heading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-eyebrow">INTERACTIVE PLUGIN DEMO</p>
+            <h2 id="sandbox-heading" class="section-title">Test the ADA Inspector live right here</h2>
+            <p class="section-desc">
+              Switch between real-world UI scenarios, click any issue to highlight the broken DOM node, or paste your own HTML snippet into our live client-side rule engine.
+            </p>
+          </div>
+        </div>
+
+        <!-- Mode Tabs -->
+        <div class="sandbox-tabs" role="tablist" aria-label="Sandbox mode">
+          <button
+            type="button"
+            role="tab"
+            id="tab-visual"
+            class="sandbox-tab is-active"
+            aria-selected="true"
+            aria-controls="panel-visual"
+          >
+            Visual Page Inspector
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-html"
+            class="sandbox-tab"
+            aria-selected="false"
+            aria-controls="panel-html"
+            tabindex="-1"
+          >
+            Scan Custom HTML Snippet
+          </button>
+        </div>
+
+        <!-- Tab 1: Visual Page Inspector -->
+        <div id="panel-visual" class="sandbox-panel" role="tabpanel" aria-labelledby="tab-visual">
+          <div class="sandbox-toolbar">
+            <div class="scenario-group" role="group" aria-label="Sample site scenarios">
+              <span class="toolbar-label">Target Page:</span>
+              <button type="button" class="scenario-btn is-active" data-scenario="ecommerce">E-Commerce Product</button>
+              <button type="button" class="scenario-btn" data-scenario="form">SaaS Signup Form</button>
+              <button type="button" class="scenario-btn" data-scenario="article">Media &amp; Nav Header</button>
+            </div>
+
+            <div class="sandbox-actions">
+              <button type="button" id="toggle-tab-order" class="btn btn--ghost btn--sm" aria-pressed="false">
+                Show Tab Order
+              </button>
+              <button type="button" id="fix-all-btn" class="btn btn--primary btn--sm">
+                Fix All Issues
+              </button>
+              <button type="button" id="reset-scenario-btn" class="btn btn--ghost btn--sm">
+                Reset Broken State
+              </button>
+            </div>
+          </div>
+
+          <div class="inspector-workspace">
+            <!-- Left: Live Rendered Preview Frame -->
+            <div class="preview-pane">
+              <div class="preview-pane__bar">
+                <span class="preview-url" id="preview-url-display">https://shop-demo.example/checkout</span>
+                <span class="preview-vision-badge" id="preview-vision-badge">Lens: Typical</span>
+              </div>
+              <div id="preview-stage" class="preview-stage" aria-live="polite">
+                <!-- Rendered dynamically by app.js -->
+              </div>
+            </div>
+
+            <!-- Right: Plugin Issue Drawer -->
+            <aside class="audit-drawer" aria-label="Detected ADA issues">
+              <div class="audit-drawer__header">
+                <div>
+                  <span class="audit-drawer__kicker">Compliance Score</span>
+                  <div class="audit-score-line">
+                    <strong id="sandbox-score-value" class="audit-score-big">56</strong>
+                    <span class="audit-score-max">/ 100</span>
+                  </div>
+                </div>
+                <div class="audit-summary-badges" id="sandbox-summary-badges">
+                  <!-- Updated dynamically -->
+                </div>
+              </div>
+
+              <div id="issue-list" class="issue-list" role="list">
+                <!-- Issue cards rendered by app.js -->
+              </div>
+
+              <div id="code-diff-box" class="code-diff-box" hidden>
+                <div class="code-diff-box__head">
+                  <span>Remediation Diff</span>
+                  <button type="button" id="copy-fix-btn" class="btn btn--ghost btn--xs">Copy Fixed HTML</button>
+                </div>
+                <pre id="code-diff-pre"><code></code></pre>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <!-- Tab 2: Live Custom HTML Auditor -->
+        <div id="panel-html" class="sandbox-panel" role="tabpanel" aria-labelledby="tab-html" hidden>
+          <div class="custom-audit-grid">
+            <div class="custom-audit-input">
+              <div class="custom-audit-input__head">
+                <label for="html-input-area" class="toolbar-label">Paste HTML Markup to Audit</label>
+                <button type="button" id="load-sample-html" class="btn btn--ghost btn--xs">Load Sample Markup</button>
+              </div>
+              <textarea
+                id="html-input-area"
+                class="code-textarea"
+                rows="14"
+                spellcheck="false"
+              ><section class="card">
+  <img src="hero-banner.jpg">
+  <h4>Spring Collection</h4>
+  <div onclick="buyNow()" class="btn">Buy Now</div>
+  <input type="email" placeholder="Enter email">
+  <button><svg width="16" height="16"></svg></button>
+</section></textarea>
+              <div class="custom-audit-input__foot">
+                <button type="button" id="run-custom-audit" class="btn btn--primary">
+                  Run Client-Side ADA Audit
+                </button>
+                <span class="hint-text">Runs locally via DOMParser — checks alt text, labels, headings, roles, contrast &amp; tabindex.</span>
+              </div>
+            </div>
+
+            <div class="custom-audit-output" aria-live="polite">
+              <div class="custom-output-header">
+                <h3>Audit Report</h3>
+                <span id="custom-score-pill" class="sev-chip sev-chip--moderate">Ready to scan</span>
+              </div>
+              <div id="custom-results-list" class="custom-results-list">
+                <!-- Results rendered by app.js -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="live-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+      </div>
+    </section>
+
+    <!-- 6 Pillars of Plugin Capabilities -->
+    <section id="capabilities" class="section" aria-labelledby="capabilities-heading">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">BUILT FOR REAL ENGINEERING WORKFLOWS</p>
+          <h2 id="capabilities-heading" class="section-title">Everything your plugin catches in one pass</h2>
+          <p class="section-desc">
+            Designed to go beyond surface-level linters—combining computed-style math, live focus tracing, and actionable remediation.
+          </p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card">
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 3v18"></path>
+                <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" opacity="0.2"></path>
+              </svg>
+            </div>
+            <h3>Computed Contrast &amp; APCA Math</h3>
+            <p>Walks transparent backgrounds, gradients, and CSS variables to compute exact WCAG 2.2 AA (4.5:1) and AAA (7:1) ratios on every visible text node.</p>
+            <span class="bento-meta">WCAG 1.4.3 &bull; 1.4.6 &bull; 1.4.11</span>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="6" width="18" height="12" rx="2"></rect>
+                <path d="M7 10h2M11 10h2M15 10h2M8 14h8"></path>
+              </svg>
+            </div>
+            <h3>Keyboard &amp; Focus-Trap Tracer</h3>
+            <p>Visualizes live Tab order numbers across the page, flags clickable <code>&lt;div&gt;</code> elements, and alerts when modals steal or lose focus.</p>
+            <span class="bento-meta">WCAG 2.1.1 &bull; 2.1.2 &bull; 2.4.7</span>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 6h16M4 12h10M4 18h14"></path>
+                <circle cx="19" cy="12" r="2"></circle>
+              </svg>
+            </div>
+            <h3>Accessibility Tree &amp; ARIA Linter</h3>
+            <p>Validates landmark regions, heading hierarchy skips, accessible names on icon buttons, and broken <code>aria-labelledby</code> references.</p>
+            <span class="bento-meta">WCAG 1.3.1 &bull; 4.1.2</span>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </div>
+            <h3>Color-Blindness &amp; Zoom Lenses</h3>
+            <p>Simulate Protanopia, Deuteranopia, Tritanopia, and 200%–400% text reflow without leaving the page you're testing.</p>
+            <span class="bento-meta">WCAG 1.4.4 &bull; 1.4.10</span>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"></path>
+              </svg>
+            </div>
+            <h3>SPA &amp; Shadow DOM Mutation Watch</h3>
+            <p>Hooks into <code>MutationObserver</code> so dynamic route changes, toast alerts, and lazy-loaded drawers are audited as soon as they render.</p>
+            <span class="bento-meta">WCAG 4.1.3 Status Messages</span>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 18l6-6-6-6M8 6l-6 6 6 6"></path>
+              </svg>
+            </div>
+            <h3>One-Click Diffs &amp; CI Export</h3>
+            <p>Generates copy-ready HTML/ARIA patches for developers and exports structured JSON, CSV, or GitHub-ready SARIF audit reports.</p>
+            <span class="bento-meta">JSON &bull; CSV &bull; SARIF 2.1</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- POUR WCAG Explorer -->
+    <section id="checklist" class="section section--tinted" aria-labelledby="checklist-heading">
+      <div class="container">
+        <div class="section-header section-header--split">
+          <div>
+            <p class="section-eyebrow">WCAG 2.2 COVERAGE MATRIX</p>
+            <h2 id="checklist-heading" class="section-title">Explore checks by POUR principle</h2>
+          </div>
+
+          <div class="filter-pills" role="group" aria-label="Filter WCAG checks by principle">
+            <button type="button" class="filter-pill is-active" data-principle="all">All</button>
+            <button type="button" class="filter-pill" data-principle="Perceivable">Perceivable</button>
+            <button type="button" class="filter-pill" data-principle="Operable">Operable</button>
+            <button type="button" class="filter-pill" data-principle="Understandable">Understandable</button>
+            <button type="button" class="filter-pill" data-principle="Robust">Robust</button>
+          </div>
+        </div>
+
+        <div id="wcag-grid" class="wcag-grid">
+          <!-- Populated cleanly via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Install / Plugin Integration CTA -->
+    <section id="install" class="section" aria-labelledby="install-heading">
+      <div class="container install-grid">
+        <div class="install-card">
+          <p class="section-eyebrow">DEPLOY ON ANY SITE</p>
+          <h2 id="install-heading" class="section-title">Run BeaconADA as an extension or script</h2>
+          <p class="section-desc">
+            Whether you test via Chrome DevTools, drop a bookmarklet onto a client site, or wire it into Playwright CI, the same rule engine powers every surface.
+          </p>
+
+          <div class="install-snippet-box">
+            <div class="install-snippet-box__top">
+              <span>Quick DevTools / CI Snippet</span>
+              <button type="button" id="copy-snippet-btn" class="btn btn--ghost btn--xs">Copy Snippet</button>
+            </div>
+            <pre><code>npx @beacon-ada/cli audit https://your-site.com --wcag 2.2aa --report sarif</code></pre>
+          </div>
+
+          <div class="browser-badges" aria-label="Supported environments">
+            <span class="env-badge">Chrome Extension</span>
+            <span class="env-badge">Firefox Add-on</span>
+            <span class="env-badge">Edge DevTools</span>
+            <span class="env-badge">Playwright / CI</span>
+          </div>
+        </div>
+
+        <form id="beta-form" class="beta-form" novalidate aria-labelledby="beta-form-heading">
+          <h3 id="beta-form-heading">Get Plugin Early Access &amp; Rule Updates</h3>
+          <p class="beta-form__sub">Receive the unpacked extension bundle and WCAG 2.2 rule pack.</p>
+
+          <div class="form-field">
+            <label for="beta-email">Work or personal email <span aria-hidden="true">*</span></label>
+            <input
+              id="beta-email"
+              name="email"
+              type="email"
+              required
+              autocomplete="email"
+              placeholder="you@company.com"
+              aria-describedby="beta-email-error"
+            />
+            <p id="beta-email-error" class="field-error" role="alert" hidden></p>
+          </div>
+
+          <div class="form-field">
+            <label for="beta-target">Primary target environment</label>
+            <select id="beta-target" name="target">
+              <option value="extension">Chrome / Edge Browser Extension</option>
+              <option value="bookmarklet">Zero-install Bookmarklet</option>
+              <option value="ci">Playwright / CI Pipeline</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn--primary btn--full">Request Plugin Bundle</button>
+          <p id="beta-success" class="form-success" role="status" hidden></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <span class="brand-name">Beacon<span class="brand-accent">ADA</span></span>
+        <p class="footer-note">Built to make accessibility testing fast, visual, and practical for every web team.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#sandbox">Live Sandbox</a>
+        <a href="#capabilities">Capabilities</a>
+        <a href="#checklist">WCAG 2.2 Matrix</a>
+        <a href="#top">Back to top &uarr;</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./auditor.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
